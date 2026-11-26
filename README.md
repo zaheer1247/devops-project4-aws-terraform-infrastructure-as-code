@@ -52,12 +52,11 @@ This Terraform configuration deploys a complete AWS infrastructure with the foll
 
 ## ✨ Features
 
-- 🔒 **Secure Architecture**: Multi-tier security groups with least privilege access
-- 🌐 **High Availability**: Multi-AZ deployment with load balancing
+- 🔒 **Restricted Access**: Security groups limit HTTP to the ALB and SSH to a single CIDR you supply (`ssh_cidr`); the config refuses `0.0.0.0/0` for SSH
+- ⚖️ **Load Balancer Spans 2 AZs**: The ALB is deployed across two Availability Zones, but this demo runs **one** EC2 instance, so it is **not** highly available. An instance or AZ failure takes the app down
 - 📦 **Infrastructure as Code**: Complete infrastructure defined in Terraform
 - 🔄 **State Management**: Remote state storage in S3 with encryption
-- 🚀 **Auto-scaling Ready**: Architecture supports easy scaling
-- 📊 **Monitoring Ready**: Health checks and logging configured
+- 🩺 **Health Checks**: The target group checks `/` on port 80 (no logging or monitoring is configured)
 - 🏷️ **Tagged Resources**: All resources properly tagged for management
 
 ---
@@ -381,10 +380,12 @@ You can customize the deployment by modifying `variables.tf` or using `.tfvars` 
 | `vpc_cidr` | `10.0.0.0/16` | VPC CIDR block |
 | `pub1_cidr` | `10.0.1.0/24` | Public subnet 1 CIDR |
 | `pub2_cidr` | `10.0.2.0/24` | Public subnet 2 CIDR |
+| `ssh_cidr` | *none (required)* | CIDR allowed to SSH. Set it to your own IP as `x.x.x.x/32`. `0.0.0.0/0` is rejected |
+| `key_name` | `pemkey` | Existing EC2 key pair name in the selected region |
 
 ### 🎛️ Custom Configuration Example
 
-Create a `terraform.tfvars` file:
+Create a `terraform.tfvars` file. `ssh_cidr` is required, so set it to your public IP (`curl -s ifconfig.me`):
 
 ```hcl
 project = "my-awesome-project"
@@ -392,6 +393,7 @@ region = "us-east-1"
 vpc_cidr = "172.16.0.0/16"
 pub1_cidr = "172.16.1.0/24"
 pub2_cidr = "172.16.2.0/24"
+ssh_cidr = "203.0.113.10/32"   # replace with your own public IP
 ```
 
 ### 🔧 Backend Configuration
